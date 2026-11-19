@@ -9,7 +9,8 @@
 | 🌊 **TIDAL Connect** | ✅ | TIDAL cover | rate, bit depth, channels, container. No bitrate from the T8, so **N/A** |
 | 🟢 **Spotify Connect** | ✅ | Spotify cover | rate, bit depth, channels. The T8 only reports decoded PCM, so container and bitrate show **N/A** |
 | Qobuz, HIGHRESAUDIO, Amazon Music, Deezer (in-app) | ⚠️ untested | expected | expected to work like in-app TIDAL |
-| Qobuz Connect, Roon Ready, DLNA/UPnP, Squeeze Connect | ⚠️ untested | when the T8 provides one | what the T8 reports |
+| 📡 **DLNA/UPnP** (reported by a user, casting from Symphonium) | ✅ | when the player provides one | container and bitrate don't show |
+| Qobuz Connect, Roon Ready, Squeeze Connect | ⚠️ untested | when the T8 provides one | what the T8 reports |
 | Bluetooth, AirPlay | ⚠️ untested | when the T8 provides one | what the T8 reports |
 
 Tested on firmware **v1.6.15** with local files, in-app TIDAL, TIDAL Connect and Spotify Connect. The author's T8 runs on SFP fibre with Wi-Fi and Bluetooth switched off, which is why those two are untested.
@@ -31,8 +32,11 @@ The HUD reads the same local API that the Eversolo Control app uses, so it shoul
 | Player | Status |
 | --- | --- |
 | **DMP-T8** | ✅ Built and tested on it (firmware v1.6.15) |
-| **DMP-T10** | 🟡 Same OS as the T8, should work the same |
-| **DMP-A6 / A8 / A10** | 🟡 Appear to share the API. While a digital input is selected, the player sends no track info, so the HUD shows "Nothing playing" instead of guessing |
+| **DMP-T10** | 🟡 Same OS as the T8, so it should work. One owner reports it isn't working for them; we're looking into it |
+| **DMP-A8 Gen 2** | ✅ Reported working by an owner ("works perfectly") |
+| **DMP-A6 / A10** | 🟡 Appear to share the API |
+
+On the A-series players, while a digital input is selected, the player sends no track info, so the HUD shows "Nothing playing" instead of guessing.
 
 **Find my T8** and the automatic search look for any player that answers on that API, whatever the model, so "T8" in the name is just the name. If yours isn't found, type its address by hand on the setup page.
 
