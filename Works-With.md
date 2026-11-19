@@ -32,7 +32,7 @@ The HUD reads the same local API that the Eversolo Control app uses, so it shoul
 | Player | Status |
 | --- | --- |
 | **DMP-T8** | ✅ Built and tested on it (firmware v1.6.15) |
-| **DMP-T10** | 🟡 Same OS as the T8, so it should work. One owner reports it isn't working for them; we're looking into it |
+| **DMP-T10** | ✅ Reported working by an owner (browser version on Ubuntu, lyrics too). A first install didn't connect; a clean reinstall fixed it |
 | **DMP-A8 Gen 2** | ✅ Reported working by an owner ("works perfectly") |
 | **DMP-A6 / A10** | 🟡 Appear to share the API |
 
