@@ -9,14 +9,19 @@
 | 🌊 **TIDAL Connect** | ✅ | TIDAL cover | rate, bit depth, channels, container. No bitrate from the T8, so **N/A** |
 | 🟢 **Spotify Connect** | ✅ | Spotify cover | rate, bit depth, channels. The T8 only reports decoded PCM, so container and bitrate show **N/A** |
 | Qobuz, HIGHRESAUDIO, Amazon Music, Deezer (in-app) | ⚠️ untested | expected | expected to work like in-app TIDAL |
-| 📡 **DLNA/UPnP** (reported by a user, casting from Symphonium) | ✅ | when the player provides one | container and bitrate don't show |
+| 📡 **DLNA/UPnP cast** (Symphonium, BubbleUPnP, Windows "Cast to device", …) | ✅ | the casting app's cover, when it sends one | full, since **3.1.0**: container and bitrate come from the T8's own DLNA renderer. If the app converted the track before sending it, the box says so |
 | Qobuz Connect, Roon Ready, Squeeze Connect | ⚠️ untested | when the T8 provides one | what the T8 reports |
 | Bluetooth, AirPlay | ⚠️ untested | when the T8 provides one | what the T8 reports |
 
-Tested on firmware **v1.6.15** with local files, in-app TIDAL, TIDAL Connect and Spotify Connect. The author's T8 runs on SFP fibre with Wi-Fi and Bluetooth switched off, which is why those two are untested.
+Tested on firmware **v1.6.15** with local files, in-app TIDAL, TIDAL Connect, Spotify Connect and DLNA (cast from Windows). The author's T8 runs on SFP fibre with Wi-Fi and Bluetooth switched off, which is why those two are untested.
 
 > [!IMPORTANT]
 > **N/A is on purpose.** When a box says **N/A · not reported by …**, the T8 simply doesn't send that value for the source. With Spotify Connect the T8 only reports the decoded output (PCM 44.1/16), not whether Spotify sent Ogg or FLAC, or at what bitrate. The HUD won't fill the gap with a guess, or dress the decoded PCM rate up as a stream bitrate. The line under the boxes still shows the real raw PCM figure.
+
+> [!NOTE]
+> **DLNA, before and after 3.1.0.** During a DLNA cast the T8's normal status only says "PCM", with bitrate 0, so up to 3.0.2 Container and Bitrate showed **N/A**. Thanks to an A8 Gen 2 owner who reported it. Since 3.1.0 the HUD also asks the T8's DLNA renderer what the track arrived as. That's a read-only status question on port 1848 of the player, and nothing else. Cast from Windows "Cast to device" and you'll see **LPCM · converted by the DLNA sender** and **1.41 Mbps**: Windows turns a FLAC into raw PCM before sending it, and the HUD shows what actually arrived. An app that sends the file as it is shows its real format and bitrate.
+>
+> If your TV reaches the player through a VPN or firewall that only allows certain ports, allow port **1848** to the player too.
 
 **Using an untested source?** Open the raw-data page while it plays and post the text in [Discussions → Streamer reports](https://github.com/ZRolesLabs/t8-hud/discussions) or an [issue](https://github.com/ZRolesLabs/t8-hud/issues/new/choose). That's the fastest way to get it confirmed or fixed.
 
@@ -51,8 +56,9 @@ From `getState` (firmware v1.6.15): track, artist, album, container, codec, samp
 
 - **The T8's own player** (`playType` 5: local files and in-app TIDAL/Qobuz): the track is in `playingMusic`. Local covers come from `getImage?id=<id>&musicType=0&type=0&target=16` as a 1500 × 1500 JPEG; streamed tracks carry their own `albumArt` link. The T8 labels in-app streaming as `LOCAL`, so the HUD reads the service from the stream's own fields (`streamId`, `streamUrl`).
 - **Connect sources** (`playType` 6, e.g. "Tidal connect", "Spotify connect"; AirPlay, Bluetooth): the live track is in `everSoloPlayInfo.everSoloPlayAudioInfo`, with the cover in `everSoloPlayInfo.icon`. `playingMusic` still holds the last in-app track, so the HUD ignores it.
+- **DLNA casts** (`playType` 7): the track is in `everSoloPlayAudioInfo` too, but `getState` only says `PCM` with bitrate 0. The HUD reads the format from the T8's DLNA renderer instead: AVTransport `GetPositionInfo` on port 1848 returns what the sender handed over (MIME type, bitrate, size, duration, cover link), and the HUD uses only the entry the T8 is actually playing.
 - **Lyrics:** `getState` carries `hasLyric`, which means lyrics are supported for the current source, not that this track has one. `getLyric?id=<id>&type=<type>&duration=<duration>&number=<track number>` returns the lyric file as LRC text when the T8 holds one, and the T8's catch-all error (`{"status":805,…}`) when it doesn't. Connect sources have no library id, so the T8 has no lyric for them.
-- `/api/raw` on the HUD shows the T8's last answer exactly as sent.
+- `/api/raw` on the HUD shows the T8's last answer exactly as sent, and `/api/dlna` the DLNA renderer's last answer during a cast.
 </details>
 
 It does **not** expose audio levels or which drive a file is on, so the HUD doesn't pretend to show them. No fake level meters, ever.
